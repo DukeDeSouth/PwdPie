@@ -1,0 +1,189 @@
+/* ============================================================
+   Pie DS — токены. Единственный источник визуальных значений.
+   Тёмная тема — дефолт на :root; светлая — оверрайд.
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Шкала спейсинга (4px grid) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 48px;
+  --sp-10: 64px;
+
+  /* ---- Типографика ---- */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12.5px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 22px;
+  --fs-display: 28px;
+
+  /* ---- Радиусы ---- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-full: 999px;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+
+  /* ---- Z-index ---- */
+  --z-modal: 100;
+  --z-toast: 200;
+
+  /* ---- Цвета: тёмная тема (дефолт) ---- */
+  --surface-sunken: #0b0b10;
+  --surface-base: #101014;
+  --surface-raised: #17171d;
+  --surface-overlay: #1d1d25;
+  --surface-hover: #22222c;
+
+  --text-primary: #f2f2f5;
+  --text-secondary: #a9a9b8;
+  --text-tertiary: #888896;
+  --text-on-accent: #ffffff;
+
+  --border-subtle: #232330;
+  --border-default: #2d2d3c;
+  --border-strong: #3d3d4e;
+
+  --accent: #8b5cf6;
+  --accent-hover: #9d74f8;
+  --accent-subtle: color-mix(in srgb, var(--accent) 12%, transparent);
+
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --danger-hover: #ef5350;
+  --ok-subtle: color-mix(in srgb, var(--ok) 12%, transparent);
+  --warn-subtle: color-mix(in srgb, var(--warn) 12%, transparent);
+  --danger-subtle: color-mix(in srgb, var(--danger) 12%, transparent);
+
+  --backdrop: rgba(0, 0, 0, 0.55);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.25);
+  --shadow-3: 0 16px 48px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+
+  /* Монограммы: 8 пар фон/текст (тёмная тема) */
+  --mono-bg-0: #2e2450; --mono-fg-0: #c4b1f8;
+  --mono-bg-1: #1c2c4a; --mono-fg-1: #9cc0f2;
+  --mono-bg-2: #16342c; --mono-fg-2: #86d8b9;
+  --mono-bg-3: #3c2a1c; --mono-fg-3: #e6b08a;
+  --mono-bg-4: #3c2033; --mono-fg-4: #e79cc8;
+  --mono-bg-5: #38301a; --mono-fg-5: #ddc477;
+  --mono-bg-6: #17323a; --mono-fg-6: #8cd0e0;
+  --mono-bg-7: #302145; --mono-fg-7: #cba7ef;
+}
+
+/* ---- Светлая тема: единственный оверрайд-блок ---- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-sunken: #ececf1;
+  --surface-base: #f6f6f8;
+  --surface-raised: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-hover: #f0f0f4;
+
+  --text-primary: #1a1a22;
+  --text-secondary: #4c4c5c;
+  --text-tertiary: #6b6b7b;
+  --text-on-accent: #ffffff;
+
+  --border-subtle: #e2e2ea;
+  --border-default: #d5d5df;
+  --border-strong: #b9b9c6;
+
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+
+  --ok: #059669;
+  --warn: #b45309;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+
+  --backdrop: rgba(20, 20, 30, 0.4);
+  --shadow-1: 0 1px 2px rgba(20, 20, 40, 0.08), 0 2px 8px rgba(20, 20, 40, 0.06);
+  --shadow-2: 0 4px 12px rgba(20, 20, 40, 0.12), 0 2px 4px rgba(20, 20, 40, 0.08);
+  --shadow-3: 0 16px 48px rgba(20, 20, 40, 0.18), 0 4px 12px rgba(20, 20, 40, 0.1);
+
+  --mono-bg-0: #e8dffc; --mono-fg-0: #5b3aa8;
+  --mono-bg-1: #dbe7fa; --mono-fg-1: #2b5aa8;
+  --mono-bg-2: #d7f2e6; --mono-fg-2: #1a7a55;
+  --mono-bg-3: #f7e4d4; --mono-fg-3: #97562a;
+  --mono-bg-4: #f8ddef; --mono-fg-4: #a53578;
+  --mono-bg-5: #f4ecd0; --mono-fg-5: #8a6d1c;
+  --mono-bg-6: #d8eef4; --mono-fg-6: #1f6c80;
+  --mono-bg-7: #ecdff8; --mono-fg-7: #6f3ba3;
+}
+
+/* Авто-режим: следуем системной светлой теме, если тёмная не форсирована */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) {
+    color-scheme: light;
+
+    --surface-sunken: #ececf1;
+    --surface-base: #f6f6f8;
+    --surface-raised: #ffffff;
+    --surface-overlay: #ffffff;
+    --surface-hover: #f0f0f4;
+
+    --text-primary: #1a1a22;
+    --text-secondary: #4c4c5c;
+    --text-tertiary: #6b6b7b;
+    --text-on-accent: #ffffff;
+
+    --border-subtle: #e2e2ea;
+    --border-default: #d5d5df;
+    --border-strong: #b9b9c6;
+
+    --accent: #7c3aed;
+    --accent-hover: #6d28d9;
+
+    --ok: #059669;
+    --warn: #b45309;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+
+    --backdrop: rgba(20, 20, 30, 0.4);
+    --shadow-1: 0 1px 2px rgba(20, 20, 40, 0.08), 0 2px 8px rgba(20, 20, 40, 0.06);
+    --shadow-2: 0 4px 12px rgba(20, 20, 40, 0.12), 0 2px 4px rgba(20, 20, 40, 0.08);
+    --shadow-3: 0 16px 48px rgba(20, 20, 40, 0.18), 0 4px 12px rgba(20, 20, 40, 0.1);
+
+    --mono-bg-0: #e8dffc; --mono-fg-0: #5b3aa8;
+    --mono-bg-1: #dbe7fa; --mono-fg-1: #2b5aa8;
+    --mono-bg-2: #d7f2e6; --mono-fg-2: #1a7a55;
+    --mono-bg-3: #f7e4d4; --mono-fg-3: #97562a;
+    --mono-bg-4: #f8ddef; --mono-fg-4: #a53578;
+    --mono-bg-5: #f4ecd0; --mono-fg-5: #8a6d1c;
+    --mono-bg-6: #d8eef4; --mono-fg-6: #1f6c80;
+    --mono-bg-7: #ecdff8; --mono-fg-7: #6f3ba3;
+  }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

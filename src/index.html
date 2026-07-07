@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'">
+  <title>PwdPie</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== SVG-СПРАЙТ ===== -->
+  <svg class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+      </symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/>
+        <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/>
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+        <path d="m2 2 20 20"/>
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5"/>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2.5"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><path d="M12 5v14"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-3-7.7L21 8"/>
+      </symbol>
+      <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8"/><path d="M12 17v4"/>
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01"/><path d="M6 17.5h.01"/>
+      </symbol>
+      <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+      </symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m7 9 3 3-3 3"/><path d="M12 15h5"/>
+      </symbol>
+      <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <!-- ===== ЭКРАН ВХОДА ===== -->
+    <section id="auth-screen" class="screen is-active">
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="logo">
+            <img class="logo-img" src="../assets/icon.png" alt="" width="72" height="72">
+            <h1>PwdPie</h1>
+            <p class="tagline">Твои секреты в безопасности</p>
+          </div>
+
+          <form id="auth-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="master-password">Мастер-пароль</label>
+              <div class="input-group">
+                <input
+                  class="input"
+                  type="password"
+                  id="master-password"
+                  placeholder="Введи мастер-пароль"
+                  autocomplete="off"
+                  required
+                >
+                <div class="input-actions">
+                  <button type="button" class="btn ghost icon-only toggle-password" data-target="master-password" aria-label="Показать пароль">
+                    <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="master-strength" class="strength is-hidden" aria-hidden="true">
+                <span class="strength-seg"></span><span class="strength-seg"></span><span class="strength-seg"></span><span class="strength-seg"></span>
+              </div>
+            </div>
+
+            <div class="form-group is-hidden" id="confirm-group">
+              <label for="confirm-password">Подтверди пароль</label>
+              <div class="input-group">
+                <input
+                  class="input"
+                  type="password"
+                  id="confirm-password"
+                  placeholder="Повтори мастер-пароль"
+                  autocomplete="off"
+                >
+                <div class="input-actions">
+                  <button type="button" class="btn ghost icon-only toggle-password" data-target="confirm-password" aria-label="Показать пароль">
+                    <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="auth-btn" class="btn primary lg">
+              <span class="btn-text">Войти</span>
+              <span class="btn-loader" aria-hidden="true"></span>
+            </button>
+
+            <p id="auth-error" class="error-message" role="alert"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ГЛАВНЫЙ ЭКРАН ===== -->
+    <section id="main-screen" class="screen">
+      <header class="main-header">
+        <div class="header-left">
+          <img class="header-logo" src="../assets/icon.png" alt="" width="22" height="22">
+          <h2>PwdPie</h2>
+        </div>
+        <div class="header-right">
+          <div id="theme-switcher" class="segmented" role="group" aria-label="Тема оформления">
+            <button type="button" class="segmented-btn" data-theme-mode="light" aria-label="Светлая тема" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-sun"/></svg>
+            </button>
+            <button type="button" class="segmented-btn" data-theme-mode="auto" aria-label="Системная тема" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-monitor"/></svg>
+            </button>
+            <button type="button" class="segmented-btn" data-theme-mode="dark" aria-label="Тёмная тема" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-moon"/></svg>
+            </button>
+          </div>
+          <button id="lock-btn" class="btn ghost icon-only" aria-label="Заблокировать хранилище" title="Заблокировать">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="main-body">
+        <!-- Сайдбар: разделы по типам записей -->
+        <nav id="sidebar" class="sidebar" aria-label="Разделы хранилища">
+          <button type="button" class="nav-item tone-0 is-active" data-type-filter="all" aria-current="true">
+            <span class="nav-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-grid"/></svg></span>
+            <span class="nav-label">Все записи</span>
+            <span class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item tone-1" data-type-filter="login" aria-current="false">
+            <span class="nav-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"/></svg></span>
+            <span class="nav-label">Логины</span>
+            <span class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item tone-5" data-type-filter="api_key" aria-current="false">
+            <span class="nav-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-terminal"/></svg></span>
+            <span class="nav-label">API-ключи</span>
+            <span class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item tone-3" data-type-filter="server" aria-current="false">
+            <span class="nav-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-server"/></svg></span>
+            <span class="nav-label">Сервера</span>
+            <span class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item tone-7" data-type-filter="database" aria-current="false">
+            <span class="nav-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg></span>
+            <span class="nav-label">Базы данных</span>
+            <span class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item tone-6" data-type-filter="wallet" aria-current="false">
+            <span class="nav-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+            <span class="nav-label">Кошельки</span>
+            <span class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item tone-4" data-type-filter="note" aria-current="false">
+            <span class="nav-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-note"/></svg></span>
+            <span class="nav-label">Заметки</span>
+            <span class="nav-count">0</span>
+          </button>
+        </nav>
+
+        <div class="content">
+          <div class="toolbar">
+            <div class="search-wrapper">
+              <svg class="icon icon-sm search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input class="input" type="text" id="search-input" placeholder="Поиск: название, хост, адрес…" aria-label="Поиск записей">
+            </div>
+            <button id="add-btn" class="btn primary">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
+              <span>Добавить</span>
+            </button>
+          </div>
+
+          <main class="entries-container">
+            <div id="entries-list" class="entries-list"></div>
+
+            <div id="empty-state" class="empty-state">
+              <div class="empty-icon">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="#i-key"/></svg>
+              </div>
+              <h3 data-empty-title>Пока пусто</h3>
+              <p data-empty-text>Добавь первую запись</p>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== МОДАЛ ДОБАВЛЕНИЯ/РЕДАКТИРОВАНИЯ ===== -->
+    <div id="entry-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <header class="modal-header">
+          <h3 id="modal-title">Новая запись</h3>
+          <button type="button" class="btn ghost icon-only modal-close" id="modal-close" aria-label="Закрыть">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </header>
+
+        <form id="entry-form" class="entry-form" data-type="login" novalidate>
+          <input type="hidden" id="entry-id">
+
+          <!-- Выбор типа записи -->
+          <div id="type-picker" class="type-picker" role="group" aria-label="Тип записи">
+            <button type="button" class="type-chip tone-1 is-active" data-type="login" aria-pressed="true">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"/></svg><span>Логин</span>
+            </button>
+            <button type="button" class="type-chip tone-5" data-type="api_key" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-terminal"/></svg><span>API-ключ</span>
+            </button>
+            <button type="button" class="type-chip tone-3" data-type="server" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-server"/></svg><span>Сервер</span>
+            </button>
+            <button type="button" class="type-chip tone-7" data-type="database" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg><span>База данных</span>
+            </button>
+            <button type="button" class="type-chip tone-6" data-type="wallet" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-wallet"/></svg><span>Кошелёк</span>
+            </button>
+            <button type="button" class="type-chip tone-4" data-type="note" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-note"/></svg><span>Заметка</span>
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="entry-title">Название *</label>
+            <input class="input" type="text" id="entry-title" placeholder="Например: Gmail, Prod-сервер, TON кошелёк" required>
+          </div>
+
+          <!-- ЛОГИН -->
+          <div class="type-section" data-type-section="login">
+            <div class="form-group">
+              <label for="f-login-username">Логин</label>
+              <input class="input" type="text" id="f-login-username" data-field="username" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+              <label for="f-login-password">Пароль</label>
+              <div class="input-group">
+                <input class="input mono" type="password" id="f-login-password" data-field="password" placeholder="Пароль">
+                <div class="input-actions">
+                  <button type="button" class="btn ghost icon-only toggle-password" data-target="f-login-password" aria-label="Показать пароль">
+                    <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                  <button type="button" class="btn ghost icon-only gen-btn" data-gen-target="f-login-password" aria-label="Сгенерировать пароль" title="Сгенерировать">
+                    <svg class="icon" aria-hidden="true"><use href="#i-dice"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-login-url">URL</label>
+              <input class="input" type="url" id="f-login-url" data-field="url" placeholder="https://…">
+            </div>
+          </div>
+
+          <!-- API-КЛЮЧ -->
+          <div class="type-section is-hidden" data-type-section="api_key">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-api-service">Сервис</label>
+                <input class="input" type="text" id="f-api-service" data-field="service" placeholder="OpenAI, AWS, Stripe…">
+              </div>
+              <div class="form-group">
+                <label for="f-api-key-id">Key ID</label>
+                <input class="input mono" type="text" id="f-api-key-id" data-field="key_id" placeholder="AKIA…">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-api-secret">Secret</label>
+              <div class="input-group">
+                <input class="input mono" type="password" id="f-api-secret" data-field="secret" placeholder="sk-…">
+                <div class="input-actions">
+                  <button type="button" class="btn ghost icon-only toggle-password" data-target="f-api-secret" aria-label="Показать secret">
+                    <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-api-url">URL консоли</label>
+              <input class="input" type="url" id="f-api-url" data-field="url" placeholder="https://…">
+            </div>
+          </div>
+
+          <!-- СЕРВЕР -->
+          <div class="type-section is-hidden" data-type-section="server">
+            <div class="form-row">
+              <div class="form-group grow">
+                <label for="f-server-host">Host / IP</label>
+                <input class="input mono" type="text" id="f-server-host" data-field="host" placeholder="165.227.208.214">
+              </div>
+              <div class="form-group narrow">
+                <label for="f-server-port">Порт</label>
+                <input class="input mono" type="text" id="f-server-port" data-field="port" placeholder="22">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-server-username">Пользователь</label>
+              <input class="input mono" type="text" id="f-server-username" data-field="username" placeholder="root">
+            </div>
+            <div class="form-group">
+              <label for="f-server-password">Пароль</label>
+              <div class="input-group">
+                <input class="input mono" type="password" id="f-server-password" data-field="password" placeholder="Пароль">
+                <div class="input-actions">
+                  <button type="button" class="btn ghost icon-only toggle-password" data-target="f-server-password" aria-label="Показать пароль">
+                    <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                  <button type="button" class="btn ghost icon-only gen-btn" data-gen-target="f-server-password" aria-label="Сгенерировать пароль" title="Сгенерировать">
+                    <svg class="icon" aria-hidden="true"><use href="#i-dice"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-server-ssh">SSH-ключ</label>
+              <textarea class="input mono" id="f-server-ssh" data-field="ssh_key" rows="3" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea>
+            </div>
+          </div>
+
+          <!-- БАЗА ДАННЫХ -->
+          <div class="type-section is-hidden" data-type-section="database">
+            <div class="form-row">
+              <div class="form-group grow">
+                <label for="f-db-host">Host</label>
+                <input class="input mono" type="text" id="f-db-host" data-field="host" placeholder="db.example.com">
+              </div>
+              <div class="form-group narrow">
+                <label for="f-db-port">Порт</label>
+                <input class="input mono" type="text" id="f-db-port" data-field="port" placeholder="5432">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-db-name">База</label>
+                <input class="input mono" type="text" id="f-db-name" data-field="database" placeholder="production">
+              </div>
+              <div class="form-group">
+                <label for="f-db-username">Пользователь</label>
+                <input class="input mono" type="text" id="f-db-username" data-field="username" placeholder="postgres">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-db-password">Пароль</label>
+              <div class="input-group">
+                <input class="input mono" type="password" id="f-db-password" data-field="password" placeholder="Пароль">
+                <div class="input-actions">
+                  <button type="button" class="btn ghost icon-only toggle-password" data-target="f-db-password" aria-label="Показать пароль">
+                    <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                  <button type="button" class="btn ghost icon-only gen-btn" data-gen-target="f-db-password" aria-label="Сгенерировать пароль" title="Сгенерировать">
+                    <svg class="icon" aria-hidden="true"><use href="#i-dice"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- КОШЕЛЁК -->
+          <div class="type-section is-hidden" data-type-section="wallet">
+            <div class="form-group">
+              <label for="f-wallet-network">Сеть / кошелёк</label>
+              <input class="input" type="text" id="f-wallet-network" data-field="network" placeholder="TON, Solana (Phantom), Ethereum…">
+            </div>
+            <div class="form-group">
+              <label for="f-wallet-address">Адрес</label>
+              <input class="input mono" type="text" id="f-wallet-address" data-field="address" placeholder="UQA…">
+            </div>
+            <div class="form-group">
+              <label for="f-wallet-seed">Seed-фраза</label>
+              <textarea class="input mono" id="f-wallet-seed" data-field="seed" rows="2" placeholder="12 или 24 слова через пробел"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="f-wallet-password">Пароль кошелька</label>
+              <div class="input-group">
+                <input class="input mono" type="password" id="f-wallet-password" data-field="password" placeholder="Пароль расширения / приложения">
+                <div class="input-actions">
+                  <button type="button" class="btn ghost icon-only toggle-password" data-target="f-wallet-password" aria-label="Показать пароль">
+                    <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ЗАМЕТКА -->
+          <div class="type-section is-hidden" data-type-section="note">
+            <div class="form-group">
+              <label for="f-note-content">Текст</label>
+              <textarea class="input" id="f-note-content" data-field="content" rows="6" placeholder="Содержимое заметки шифруется вместе с хранилищем"></textarea>
+            </div>
+          </div>
+
+          <!-- Генератор паролей -->
+          <div id="generator-panel" class="generator-panel">
+            <div class="generator-inner">
+              <div class="generator-options">
+                <div class="option-row">
+                  <label for="gen-length">Длина: <span id="gen-length-value">16</span></label>
+                  <input type="range" id="gen-length" min="8" max="64" value="16">
+                </div>
+                <div class="option-row checkboxes">
+                  <label class="checkbox"><input type="checkbox" id="gen-uppercase" checked><span class="checkbox-box"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg></span> A-Z</label>
+                  <label class="checkbox"><input type="checkbox" id="gen-lowercase" checked><span class="checkbox-box"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg></span> a-z</label>
+                  <label class="checkbox"><input type="checkbox" id="gen-numbers" checked><span class="checkbox-box"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg></span> 0-9</label>
+                  <label class="checkbox"><input type="checkbox" id="gen-symbols" checked><span class="checkbox-box"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg></span> !@#$</label>
+                </div>
+              </div>
+              <button type="button" id="regenerate-btn" class="btn secondary sm">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
+                <span>Сгенерировать</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="entry-notes">Заметки</label>
+            <textarea class="input" id="entry-notes" rows="2" placeholder="Дополнительная информация…"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="cancel-btn" class="btn secondary">Отмена</button>
+            <button type="submit" class="btn primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== МОДАЛ ПРОСМОТРА ===== -->
+    <div id="view-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="view-title">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <header class="modal-header view-header">
+          <span id="view-type-icon" class="entry-icon tone-1" aria-hidden="true">
+            <img class="entry-service-icon is-hidden" alt="" width="24" height="24">
+            <svg class="icon entry-type-icon"><use href="#i-key"/></svg>
+          </span>
+          <div class="view-heading">
+            <h3 id="view-title">Запись</h3>
+            <span id="view-type-badge" class="type-badge">Логин</span>
+          </div>
+          <button type="button" class="btn ghost icon-only modal-close" id="view-close" aria-label="Закрыть">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </header>
+
+        <div id="view-fields" class="view-content"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="edit-entry-btn" class="btn secondary">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"/></svg>
+            <span>Редактировать</span>
+          </button>
+          <button type="button" id="delete-entry-btn" class="btn danger">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>
+            <span>Удалить</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONFIRM-ДИАЛОГ ===== -->
+    <div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content confirm-content">
+        <div class="confirm-icon">
+          <svg class="icon icon-lg" aria-hidden="true"><use href="#i-alert"/></svg>
+        </div>
+        <h3 id="confirm-title">Подтверждение</h3>
+        <p id="confirm-text">Удалить эту запись?</p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-cancel" class="btn secondary">Отмена</button>
+          <button type="button" id="confirm-ok" class="btn danger">Удалить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast уведомления -->
+    <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="service-domains.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

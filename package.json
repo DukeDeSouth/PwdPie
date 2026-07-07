@@ -1,0 +1,58 @@
+{
+  "name": "pwdpie",
+  "version": "1.0.0",
+  "description": "Локальный менеджер паролей с AES-256 шифрованием",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:app": "open dist/mac-arm64/PwdPie.app",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "icons": "node scripts/generate-icons.js && node scripts/build-icons.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "appId": "com.pwdpie.app",
+    "productName": "PwdPie",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "mac": {
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.utilities",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": ["nsis", "portable"]
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "target": ["AppImage", "deb"],
+      "category": "Utility"
+    },
+    "dmg": {
+      "title": "PwdPie",
+      "icon": "assets/icon.icns"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1",
+    "png2icons": "^2.0.1",
+    "sharp": "^0.34.5"
+  }
+}

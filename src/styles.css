@@ -121,6 +121,10 @@ html, body {
   background: var(--surface-hover);
   color: var(--text-primary);
 }
+.btn.ghost.is-active {
+  color: var(--accent);
+  background: var(--accent-subtle);
+}
 
 .btn.danger {
   color: var(--text-on-accent);

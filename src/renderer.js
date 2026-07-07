@@ -94,6 +94,26 @@ function isSecretKind(kind) {
 
 // ===== ИКОНКИ СЕРВИСОВ =====
 
+// Загрузка favicon — единственная сетевая активность приложения,
+// поэтому строго opt-in: по умолчанию выключено.
+const faviconSettings = {
+  KEY: 'pwdpie-service-icons',
+
+  get enabled() {
+    return localStorage.getItem(this.KEY) === 'on';
+  },
+
+  toggle() {
+    localStorage.setItem(this.KEY, this.enabled ? 'off' : 'on');
+    this.reflect();
+  },
+
+  reflect() {
+    elements.faviconToggle.classList.toggle('is-active', this.enabled);
+    elements.faviconToggle.setAttribute('aria-pressed', String(this.enabled));
+  }
+};
+
 function entryServiceDomain(entry) {
   if (typeof extractServiceDomain !== 'function') return null;
   const domain = extractServiceDomain(entry);
@@ -149,6 +169,7 @@ async function resolveFavicon(domain) {
 }
 
 async function hydrateEntryIcons(root = elements.entriesList) {
+  if (!faviconSettings.enabled) return;
   const icons = root.querySelectorAll('.entry-icon[data-domain]');
   const domains = [...new Set(
     [...icons].map(el => el.dataset.domain).filter(Boolean)
@@ -172,7 +193,7 @@ async function hydrateViewIcon(entry, cfg) {
 
   const domain = entryServiceDomain(entry);
   el.dataset.domain = domain || '';
-  if (!domain) return;
+  if (!domain || !faviconSettings.enabled) return;
 
   const dataUrl = await resolveFavicon(domain);
   if (dataUrl) applyServiceIcon(el, dataUrl);
@@ -215,6 +236,7 @@ const elements = {
   entriesList: $('#entries-list'),
   emptyState: $('#empty-state'),
   themeSwitcher: $('#theme-switcher'),
+  faviconToggle: $('#favicon-toggle'),
 
   // Модал записи
   entryModal: $('#entry-modal'),
@@ -400,6 +422,15 @@ function bindEvents() {
   // Темы
   elements.themeSwitcher.querySelectorAll('.segmented-btn').forEach(btn => {
     btn.addEventListener('click', () => themeManager.apply(btn.dataset.themeMode));
+  });
+
+  // Иконки сервисов (opt-in): перерисовка применяет/скрывает favicon
+  faviconSettings.reflect();
+  elements.faviconToggle.addEventListener('click', () => {
+    faviconSettings.toggle();
+    if (elements.mainScreen.classList.contains('is-active')) {
+      renderEntries(elements.searchInput.value);
+    }
   });
 
   // Сайдбар: фильтр по типу
@@ -876,7 +907,8 @@ function viewFieldHtml(key, value, def) {
   const mono = secret || def.mono ? ' mono' : '';
 
   let valueHtml;
-  if (def.kind === 'url') {
+  if (def.kind === 'url' && /^https?:\/\//i.test(value)) {
+    // Кликабельны только http(s)-ссылки; открытие — через shell.openExternal в main
     valueHtml = `<a class="field-value link" href="${escapeHtml(value)}" target="_blank" rel="noopener">${escapeHtml(value)}</a>`;
   } else if (secret) {
     valueHtml = `<span class="field-value${mono} masked">••••••••</span>`;
@@ -1027,10 +1059,11 @@ function playSound(name) {
 }
 
 // ===== УТИЛИТЫ =====
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+// Экранирует и кавычки — значения безопасно вставлять в HTML-атрибуты
 function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  return String(text).replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
 }
 
 function showToast(message, type = 'success') {

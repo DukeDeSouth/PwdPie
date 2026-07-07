@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -6,16 +6,26 @@ const crypto = require('crypto');
 // Путь к зашифрованному хранилищу
 const DATA_DIR = path.join(app.getPath('userData'), 'data');
 const VAULT_PATH = path.join(DATA_DIR, 'vault.enc');
+const VAULT_TMP_PATH = `${VAULT_PATH}.tmp`;
+const VAULT_BACKUP_PATH = `${VAULT_PATH}.bak`;
 const FAVICON_DIR = path.join(DATA_DIR, 'favicons');
 const FAVICON_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Настройки шифрования
 const ALGORITHM = 'aes-256-gcm';
-const PBKDF2_ITERATIONS = 100000;
+const PBKDF2_ITERATIONS = 600000;        // OWASP 2025+ для PBKDF2-SHA512
+const LEGACY_PBKDF2_ITERATIONS = 100000; // vault v1 (без заголовка)
 const KEY_LENGTH = 32;
 const SALT_LENGTH = 32;
 const IV_LENGTH = 16;
 const AUTH_TAG_LENGTH = 16;
+
+// Формат файла v2: magic (6) + version (1) + iterations (4, UInt32BE) + salt (32) + payload.
+// Итерации в заголовке позволяют повышать их без смены формата.
+// Заголовок аутентифицируется через AAD — подмена детектируется при расшифровке.
+const VAULT_MAGIC = Buffer.from('PWDPIE', 'ascii');
+const VAULT_VERSION = 2;
+const HEADER_LENGTH = VAULT_MAGIC.length + 1 + 4;
 
 let mainWindow;
 let derivedKey = null;
@@ -38,20 +48,20 @@ function getAppIconPath() {
 function applyAppBranding() {
   const iconPath = getAppIconPath();
   if (process.platform === 'darwin' && app.dock) {
-    app.dock.setIcon(iconPath);
+    // dock.setIcon принимает только PNG, .icns не поддерживается
+    app.dock.setIcon(path.join(__dirname, 'assets', 'icon.png'));
   }
   return iconPath;
 }
 
 function createWindow() {
-  const iconPath = getAppIconPath();
-
   mainWindow = new BrowserWindow({
     width: 900,
     height: 700,
     minWidth: 600,
     minHeight: 500,
-    icon: iconPath,
+    // На macOS иконка окна берётся из .app-бандла; .icns сюда передавать нельзя
+    icon: process.platform === 'darwin' ? undefined : getAppIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -59,6 +69,20 @@ function createWindow() {
     },
     titleBarStyle: 'hiddenInset',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#101014' : '#f6f6f8'
+  });
+
+  // Внешние ссылки — только в системном браузере, никаких новых окон Electron
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/i.test(url)) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    event.preventDefault();
+    if (/^https?:/i.test(url)) {
+      shell.openExternal(url);
+    }
   });
 
   mainWindow.loadFile('src/index.html');
@@ -94,27 +118,37 @@ app.on('activate', () => {
  * Деривация ключа из мастер-пароля
  * @param {string} password - Мастер-пароль
  * @param {Buffer} salt - Соль
+ * @param {number} iterations - Число итераций PBKDF2
  * @returns {Buffer} - Производный ключ
  */
-function deriveKey(password, salt) {
-  return crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, KEY_LENGTH, 'sha512');
+function deriveKey(password, salt, iterations = PBKDF2_ITERATIONS) {
+  return crypto.pbkdf2Sync(password, salt, iterations, KEY_LENGTH, 'sha512');
+}
+
+function buildHeader(iterations) {
+  const header = Buffer.alloc(HEADER_LENGTH);
+  VAULT_MAGIC.copy(header, 0);
+  header.writeUInt8(VAULT_VERSION, VAULT_MAGIC.length);
+  header.writeUInt32BE(iterations, VAULT_MAGIC.length + 1);
+  return header;
 }
 
 /**
  * Шифрование данных
  * @param {object} data - Данные для шифрования
  * @param {Buffer} key - Ключ шифрования
- * @returns {Buffer} - Зашифрованные данные
+ * @param {Buffer|null} aad - Аутентифицируемый заголовок (v2)
+ * @returns {Buffer} - IV (16) + AuthTag (16) + EncryptedData
  */
-function encrypt(data, key) {
+function encrypt(data, key, aad = null) {
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
-  
+  if (aad) cipher.setAAD(aad);
+
   const jsonData = JSON.stringify(data);
   const encrypted = Buffer.concat([cipher.update(jsonData, 'utf8'), cipher.final()]);
   const authTag = cipher.getAuthTag();
-  
-  // Формат: IV (16) + AuthTag (16) + EncryptedData
+
   return Buffer.concat([iv, authTag, encrypted]);
 }
 
@@ -122,17 +156,19 @@ function encrypt(data, key) {
  * Дешифрование данных
  * @param {Buffer} encryptedData - Зашифрованные данные
  * @param {Buffer} key - Ключ шифрования
+ * @param {Buffer|null} aad - Аутентифицируемый заголовок (v2)
  * @returns {object|null} - Расшифрованные данные или null при ошибке
  */
-function decrypt(encryptedData, key) {
+function decrypt(encryptedData, key, aad = null) {
   try {
     const iv = encryptedData.subarray(0, IV_LENGTH);
     const authTag = encryptedData.subarray(IV_LENGTH, IV_LENGTH + AUTH_TAG_LENGTH);
     const encrypted = encryptedData.subarray(IV_LENGTH + AUTH_TAG_LENGTH);
-    
+
     const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
+    if (aad) decipher.setAAD(aad);
     decipher.setAuthTag(authTag);
-    
+
     const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
     return JSON.parse(decrypted.toString('utf8'));
   } catch {
@@ -141,30 +177,72 @@ function decrypt(encryptedData, key) {
 }
 
 /**
- * Сохранение хранилища на диск
+ * Сохранение хранилища на диск (всегда в формате v2, атомарно).
+ * write → fsync → rename: сбой в любой точке оставляет либо старый файл,
+ * либо новый целиком — частичная запись невозможна. Предыдущая версия
+ * сохраняется в vault.enc.bak.
  * @param {object} vault - Данные хранилища
  */
 function saveVault(vault) {
-  const encrypted = encrypt(vault, derivedKey);
-  // Формат файла: Salt (32) + EncryptedData
-  const fileData = Buffer.concat([currentSalt, encrypted]);
-  fs.writeFileSync(VAULT_PATH, fileData);
+  const header = buildHeader(PBKDF2_ITERATIONS);
+  const encrypted = encrypt(vault, derivedKey, header);
+  const fileData = Buffer.concat([header, currentSalt, encrypted]);
+
+  const fd = fs.openSync(VAULT_TMP_PATH, 'w');
+  try {
+    fs.writeSync(fd, fileData);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+
+  if (fs.existsSync(VAULT_PATH)) {
+    fs.copyFileSync(VAULT_PATH, VAULT_BACKUP_PATH);
+  }
+  fs.renameSync(VAULT_TMP_PATH, VAULT_PATH);
 }
 
 /**
- * Загрузка хранилища с диска
- * @returns {object|null} - Данные хранилища или null
+ * Загрузка хранилища с диска. Понимает v2 (с заголовком) и legacy v1
+ * (голый salt + payload, PBKDF2 100k).
+ * @returns {{salt: Buffer, encryptedData: Buffer, iterations: number, header: Buffer|null, legacy: boolean}|null}
  */
 function loadVault() {
   if (!fs.existsSync(VAULT_PATH)) {
     return null;
   }
-  
+
   const fileData = fs.readFileSync(VAULT_PATH);
+
+  if (fileData.subarray(0, VAULT_MAGIC.length).equals(VAULT_MAGIC)) {
+    const header = fileData.subarray(0, HEADER_LENGTH);
+    const iterations = header.readUInt32BE(VAULT_MAGIC.length + 1);
+    currentSalt = fileData.subarray(HEADER_LENGTH, HEADER_LENGTH + SALT_LENGTH);
+    return {
+      salt: currentSalt,
+      encryptedData: fileData.subarray(HEADER_LENGTH + SALT_LENGTH),
+      iterations,
+      header,
+      legacy: false
+    };
+  }
+
+  // Legacy v1: файл начинается сразу с соли
   currentSalt = fileData.subarray(0, SALT_LENGTH);
-  const encryptedData = fileData.subarray(SALT_LENGTH);
-  
-  return { salt: currentSalt, encryptedData };
+  return {
+    salt: currentSalt,
+    encryptedData: fileData.subarray(SALT_LENGTH),
+    iterations: LEGACY_PBKDF2_ITERATIONS,
+    header: null,
+    legacy: true
+  };
+}
+
+/**
+ * Расшифровка загруженного хранилища текущим ключом
+ */
+function decryptLoaded(loaded) {
+  return decrypt(loaded.encryptedData, derivedKey, loaded.header);
 }
 
 // ===== IPC HANDLERS =====
@@ -200,15 +278,22 @@ ipcMain.handle('vault:unlock', (_, masterPassword) => {
     if (!loaded) {
       return { success: false, error: 'Хранилище не найдено' };
     }
-    
-    derivedKey = deriveKey(masterPassword, loaded.salt);
-    const vault = decrypt(loaded.encryptedData, derivedKey);
-    
+
+    derivedKey = deriveKey(masterPassword, loaded.salt, loaded.iterations);
+    const vault = decryptLoaded(loaded);
+
     if (!vault) {
       derivedKey = null;
       return { success: false, error: 'Неверный пароль' };
     }
-    
+
+    // Апгрейд KDF: legacy-файл или устаревшее число итераций → пересохранить в v2.
+    // Ключ пере-деривируется с текущими параметрами; данные не меняются.
+    if (loaded.legacy || loaded.iterations < PBKDF2_ITERATIONS) {
+      derivedKey = deriveKey(masterPassword, loaded.salt, PBKDF2_ITERATIONS);
+      saveVault(vault);
+    }
+
     return { success: true, data: vault };
   } catch (error) {
     derivedKey = null;
@@ -232,8 +317,8 @@ ipcMain.handle('vault:getEntries', () => {
   if (!loaded) {
     return { success: false, error: 'Хранилище не найдено' };
   }
-  
-  const vault = decrypt(loaded.encryptedData, derivedKey);
+
+  const vault = decryptLoaded(loaded);
   return { success: true, data: vault.entries };
 });
 
@@ -244,8 +329,8 @@ ipcMain.handle('vault:addEntry', (_, entry) => {
   }
   
   const loaded = loadVault();
-  const vault = decrypt(loaded.encryptedData, derivedKey);
-  
+  const vault = decryptLoaded(loaded);
+
   const newEntry = {
     id: crypto.randomUUID(),
     ...entry,
@@ -266,8 +351,8 @@ ipcMain.handle('vault:updateEntry', (_, id, updates) => {
   }
   
   const loaded = loadVault();
-  const vault = decrypt(loaded.encryptedData, derivedKey);
-  
+  const vault = decryptLoaded(loaded);
+
   const index = vault.entries.findIndex(e => e.id === id);
   if (index === -1) {
     return { success: false, error: 'Запись не найдена' };
@@ -290,8 +375,8 @@ ipcMain.handle('vault:deleteEntry', (_, id) => {
   }
   
   const loaded = loadVault();
-  const vault = decrypt(loaded.encryptedData, derivedKey);
-  
+  const vault = decryptLoaded(loaded);
+
   vault.entries = vault.entries.filter(e => e.id !== id);
   saveVault(vault);
   
@@ -308,7 +393,9 @@ ipcMain.handle('theme:set', (_, mode) => {
   return { success: true };
 });
 
-// Генерация пароля
+// Генерация пароля.
+// crypto.randomInt — равномерное распределение (rejection sampling внутри),
+// без modulo bias. Каждый выбранный класс символов гарантированно представлен.
 ipcMain.handle('password:generate', (_, options = {}) => {
   const {
     length = 16,
@@ -317,24 +404,38 @@ ipcMain.handle('password:generate', (_, options = {}) => {
     numbers = true,
     symbols = true
   } = options;
-  
-  let charset = '';
-  if (uppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  if (lowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
-  if (numbers) charset += '0123456789';
-  if (symbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-  
-  if (!charset) {
-    charset = 'abcdefghijklmnopqrstuvwxyz';
+
+  const CLASSES = {
+    uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    lowercase: 'abcdefghijklmnopqrstuvwxyz',
+    numbers: '0123456789',
+    symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+  };
+
+  const selected = Object.entries({ uppercase, lowercase, numbers, symbols })
+    .filter(([, on]) => on)
+    .map(([name]) => CLASSES[name]);
+
+  if (!selected.length) {
+    selected.push(CLASSES.lowercase);
   }
-  
-  let password = '';
-  const randomBytes = crypto.randomBytes(length);
-  for (let i = 0; i < length; i++) {
-    password += charset[randomBytes[i] % charset.length];
+
+  const charset = selected.join('');
+  const len = Math.min(Math.max(parseInt(length, 10) || 16, selected.length), 128);
+
+  // По одному символу из каждого класса, остальное — из общего набора
+  const chars = selected.map(cls => cls[crypto.randomInt(cls.length)]);
+  while (chars.length < len) {
+    chars.push(charset[crypto.randomInt(charset.length)]);
   }
-  
-  return password;
+
+  // Перемешивание Фишера–Йетса, чтобы гарантированные символы не стояли в начале
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+
+  return chars.join('');
 });
 
 // ===== FAVICON СЕРВИСОВ =====
